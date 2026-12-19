@@ -1,0 +1,151 @@
+`timescale 1ns / 1ps
+
+module tb_roi_hough;
+    localparam integer W = 320;
+    localparam integer H = 240;
+
+    reg clk;
+    reg rst_n;
+    reg [7:0] s_tdata;
+    reg s_tvalid;
+    reg s_tlast;
+    reg s_tuser;
+    wire s_tready;
+
+    reg [7:0] roi_y_top;
+    reg [8:0] roi_apex_x;
+    reg [8:0] roi_half_w;
+
+    wire lane_valid;
+    wire [1:0] lane_found;
+    wire [8:0] l_xb, l_xt, r_xb, r_xt;
+
+    integer x;
+    integer y;
+    integer d;
+    integer dx;
+    integer pixel_count;
+    integer wait_cycles;
+
+    roi_hough #(
+        .FRAME_WIDTH(W),
+        .FRAME_HEIGHT(H),
+        .MAX_POINTS(2048),
+        .RHO_MAX(200),
+        .MIN_VOTES(20)
+    ) dut (
+        .clk(clk),
+        .rst_n(rst_n),
+        .s_tdata(s_tdata),
+        .s_tvalid(s_tvalid),
+        .s_tlast(s_tlast),
+        .s_tuser(s_tuser),
+        .s_tready(s_tready),
+        .roi_y_top(roi_y_top),
+        .roi_apex_x(roi_apex_x),
+        .roi_half_w(roi_half_w),
+        .lane_valid(lane_valid),
+        .lane_found(lane_found),
+        .l_xb(l_xb),
+        .l_xt(l_xt),
+        .r_xb(r_xb),
+        .r_xt(r_xt)
+    );
+
+    initial begin
+        clk = 1'b0;
+        forever #5 clk = ~clk;
+    end
+
+    // Drive one pixel using the module's ready/valid handshake.
+    task send_pixel;
+        input [7:0] data;
+        input       sof;
+        input       eol;
+        begin
+            @(negedge clk);
+            s_tdata  = data;
+            s_tuser  = sof;
+            s_tlast  = eol;
+            s_tvalid = 1'b1;
+            while (s_tready !== 1'b1)
+                @(negedge clk);
+            @(posedge clk);
+            // Deassert on the next falling edge before the next pixel is driven.
+            @(negedge clk);
+            s_tvalid = 1'b0;
+            s_tuser  = 1'b0;
+            s_tlast  = 1'b0;
+            s_tdata  = 8'h00;
+        end
+    endtask
+
+    initial begin
+        rst_n = 1'b0;
+        s_tdata = 8'h00;
+        s_tvalid = 1'b0;
+        s_tlast = 1'b0;
+        s_tuser = 1'b0;
+        roi_y_top = 8'd120;
+        roi_apex_x = 9'd160;
+        roi_half_w = 9'd120;
+        pixel_count = 0;
+
+        repeat (5) @(posedge clk);
+        @(negedge clk);
+        rst_n = 1'b1;
+
+        $display("M4 test: sending 320x240 synthetic edge frame...");
+        $display("Expected geometry: left lane (top~160,bottom~60), right lane (top~160,bottom~260)");
+
+        // Synthetic road lanes. The normal angles are approximately 40 and 140
+        // degrees, which are present in the DUT's 5-degree Hough angle table.
+        for (y = 0; y < H; y = y + 1) begin
+            for (x = 0; x < W; x = x + 1) begin
+                s_tdata = 8'h00;
+                if (y >= 121) begin
+                    d = y - 120;
+                    dx = (84*d + 50) / 100; // approximately 0.84 pixel per row
+                    if ((x == (160 - dx)) || (x == (160 + dx)))
+                        s_tdata = 8'hFF;
+                end
+                send_pixel(s_tdata, ((x == 0) && (y == 0)), (x == W-1));
+                pixel_count = pixel_count + 1;
+            end
+        end
+
+        $display("Input frame accepted: %0d pixels", pixel_count);
+        $display("Waiting for Hough voting and peak search...");
+
+        wait_cycles = 0;
+        while ((lane_valid !== 1'b1) && (wait_cycles < 200000)) begin
+            @(negedge clk);
+            wait_cycles = wait_cycles + 1;
+        end
+
+        if (lane_valid !== 1'b1) begin
+            $display("FAIL: timeout waiting for lane_valid");
+            $finish;
+        end
+
+        $display("lane_found = %b (expected 11)", lane_found);
+        $display("Left  lane: top=%0d bottom=%0d (expected about 160,60)", l_xt, l_xb);
+        $display("Right lane: top=%0d bottom=%0d (expected about 160,260)", r_xt, r_xb);
+
+        if (lane_found !== 2'b11) begin
+            $display("FAIL: both lane candidates were not found");
+            $finish;
+        end
+
+        if ((l_xt < 150) || (l_xt > 170) ||
+            (r_xt < 150) || (r_xt > 170) ||
+            (l_xb < 50)  || (l_xb > 75)  ||
+            (r_xb < 245) || (r_xb > 275)) begin
+            $display("FAIL: detected line coordinates are outside tolerance");
+            $finish;
+        end
+
+        $display("PASS: M4 ROI + Hough detected both synthetic lane lines.");
+        $finish;
+    end
+endmodule
