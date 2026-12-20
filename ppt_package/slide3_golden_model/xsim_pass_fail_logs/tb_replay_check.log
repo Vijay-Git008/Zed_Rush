@@ -1,0 +1,32 @@
+#-----------------------------------------------------------
+# xsim v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Sun Dec 20 05:17:37 2026
+# Process ID         : 43912
+# Current directory  : C:/Users/Vijay Aditiya M V/Adas_2/xsim_work_top
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/sim_replay_v2/xsim_script.tcl}
+# Log file           : C:/Users/Vijay Aditiya M V/Adas_2/xsim_work_top/xsim.log
+# Journal file       : C:/Users/Vijay Aditiya M V/Adas_2/xsim_work_top\xsim.jou
+# Running On         : LEGION
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i7-13650HX
+# CPU Frequency      : 2803 MHz
+# CPU Physical cores : 14
+# CPU Logical cores  : 20
+# Host memory        : 25480 MB
+# Swap memory        : 12262 MB
+# Total Virtual      : 37742 MB
+# Available Virtual  : 4487 MB
+#-----------------------------------------------------------
+source xsim.dir/sim_replay_v2/xsim_script.tcl
+# xsim {sim_replay_v2} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS: m4_frame_done latched sticky HIGH.
+PASS: Single-shot zero-offset gray_fb replay + backpressure + sticky flags verified (128 beats)!
+$finish called at time : 41535 ns : File "C:/Users/Vijay Aditiya M V/Adas_2/xsim_work_top/tb_replay_check.v" Line 162
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec 20 05:17:38 2026...

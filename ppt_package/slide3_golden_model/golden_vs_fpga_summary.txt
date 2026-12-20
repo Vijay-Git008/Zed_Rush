@@ -1,0 +1,9 @@
+Golden Model vs Physical ZedBoard Silicon (M1->M2->M3->M4 pass-through)
+=====================================================================
+Frame size          : 320 x 240 = 76800 pixels
+Golden edge pixels  : 872
+ZedBoard edge pixels: 872
+Bit-exact matches   : 76800 / 76800 (100.0000%)
+Mismatches          : 0
+ZedBoard overlay 0xFF pixels: 480 (expected 120 rows x 2 lines x 2 px = 480)
+Result              : PASS (100% BIT-EXACT ON REAL SILICON!)

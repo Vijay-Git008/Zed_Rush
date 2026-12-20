@@ -1,0 +1,31 @@
+Slide 5 — ADAS Pipeline Benchmark Summary (320x240, 8-bit Grayscale, 76,800 px)
+================================================================================
+
+Clock Domains:
+  PL Clock  (FCLK_CLK0)     : 100.000 MHz (10.000 ns period)
+  ARM CPU   (Cortex-A9)     : 650.000 MHz
+  ARM Timer (Global Timer)  : 325.000 MHz (COUNTS_PER_SECOND = 325,000,000)
+
+1. Deterministic PL Cycle Count per Frame @ 100.000 MHz (from RTL FSM)
+   - Pass 1 Streaming (Canny M1-M3 + M4 vote)  : ~77,800 cycles  (0.778 ms)
+       * 76,800 pixel beats + ~1,000 line-buffer fill/flush cycles
+   - M4 Post-Frame Reduction (ST_FLUSH..CLEAR) :  ~2,282 cycles  (0.023 ms)
+       * ST_FLUSH(4) + ST_SCAN(736x2=1,472) + ST_REDUCE(54) + ST_COORD(16) + ST_CLEAR(736)
+   - Pass 2 Replay (gray_fb -> M5 -> S2MM)     :  76,800 cycles  (0.768 ms)
+   - Total Pure PL Compute (2 passes)          : ~156,882 cycles (1.569 ms -> ~637 FPS ceiling)
+   - 60 FPS Budget (1 frame)                   : 16.667 ms  (10.6x headroom in PL!)
+
+2. Live ZedBoard Silicon Measurement — XSDB/JTAG-Driven (includes JTAG round-trip overhead)
+   Source log: C:\adas_vitis_ws\logs\ (measure_latency.tcl @ 325 MHz Global Timer)
+   - Pass 1 (VDMA + M1-M4 + JTAG poll)         : 12.939 ms
+   - Pass 2 (S2MM + M5 + JTAG poll)            : 13.666 ms
+   - Total  (incl. JTAG setup & polling)       : 36.656 ms
+   * Note: Nearly all of the 36.656 ms is USB-JTAG mwr/mrd latency (~1-2 ms per register read),
+     NOT FPGA compute.
+
+3. Pure Bare-Metal ARM Benchmark (READY — pending JTAG reconnection)
+   - Compiled ELF: C:\adas_vitis_ws\bench.elf (202,960 bytes, 0 errors)
+   - Source      : ppt_package/slide5_benchmarks/zedboard_baremetal_bench.c (50-frame DDR3 loop)
+   - Run script  : C:\adas_vitis_ws\run_bench.tcl
+   * Status at 08:29 AM: ZedBoard returned "available targets: none" on JTAG; reconnect USB-JTAG
+     and run run_bench.tcl to capture exact JTAG-free ARM XTime_GetTime() ms/frame and FPS.

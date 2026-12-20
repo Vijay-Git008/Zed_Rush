@@ -1,0 +1,32 @@
+#-----------------------------------------------------------
+# xsim v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Sun Dec 20 03:42:21 2026
+# Process ID         : 41740
+# Current directory  : C:/Users/Vijay Aditiya M V/Adas_2/xsim_work_m5
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/sim_m5/xsim_script.tcl}
+# Log file           : C:/Users/Vijay Aditiya M V/Adas_2/xsim_work_m5/xsim.log
+# Journal file       : C:/Users/Vijay Aditiya M V/Adas_2/xsim_work_m5\xsim.jou
+# Running On         : LEGION
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i7-13650HX
+# CPU Frequency      : 2803 MHz
+# CPU Physical cores : 14
+# CPU Logical cores  : 20
+# Host memory        : 25480 MB
+# Swap memory        : 9012 MB
+# Total Virtual      : 34492 MB
+# Available Virtual  : 4051 MB
+#-----------------------------------------------------------
+source xsim.dir/sim_m5/xsim_script.tcl
+# xsim {sim_m5} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+M5 TB: sending original grayscale frame for overlay...
+PASS: M5 overlay and lane-departure test.
+$finish called at time : 1536130 ns : File "C:/Users/Vijay Aditiya M V/Adas_2/Adas_2.srcs/sim_1/imports/tb/tb_m5_lane_overlay.v" Line 194
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec 20 03:42:23 2026...

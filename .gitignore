@@ -1,0 +1,31 @@
+# Vivado / Vitis generated artifacts & caches
+*.jou
+*.log
+*.str
+*.pb
+*.dcp
+*.backup.*
+.Xil/
+xsim.dir/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+_ide/
+.rigel_lopper/
+__pycache__/
+*.pyc
+*.o
+*.elf
+*.tmp
+
+# Keep curated evidence logs and reports
+!reports/*.rpt
+!reports/*.txt
+!reports/*.md
+!ppt_package/**/*.log
+!ppt_package/**/*.txt
+!ppt_package/**/*.rpt
+!ppt_package/**/*.md
